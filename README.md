@@ -1,4 +1,4 @@
-# SM Mobile web portal
+# SUMIT-WEB-APP: web portal
 
 Portal for the shop owner and reception: employees, roles, settings and audit log, with repair work to
 follow. Built with React, Vite and TypeScript. All rules and data come from the backend (SUMIT-BACKEND).
@@ -11,8 +11,8 @@ Needs Node.js 24 and a running backend.
 2. Copy `.env.example` to `.env` and set `API_URL` to the backend's address.
 3. `npm run dev`
 
-To work on all projects, clone this repository into `apps/portal` of the backend project. Its
-`npm run setup` and `npm run check` then include the portal.
+To work on the whole system, keep this folder as `SUMIT-WEB-APP` next to `SUMIT-BACKEND`. Its
+`npm run setup` and `npm run check` then include this project.
 
 `npm run build` checks types and builds into `dist`. In production, serve `dist` and send `/api` to the
 backend from the same address, because the login cookie only works on one address. Send unknown paths

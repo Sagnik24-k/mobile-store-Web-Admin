@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+/* --brand and --accent are set from the shop's settings, see lib/brand.ts. */
+@theme inline {
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-accent: var(--accent);
+}
+
+@theme {
+  --font-sans: "Segoe UI", "Noto Sans", "Noto Sans Bengali", "Nirmala UI", system-ui, sans-serif;
+}
+
+:root {
+  --brand: var(--color-slate-800);
+  --on-brand: white;
+  --accent: var(--color-slate-400);
+}
+
+@layer base {
+  body {
+    @apply bg-slate-100 text-slate-900 antialiased;
+  }
+  button:not(:disabled),
+  [type="checkbox"]:not(:disabled),
+  label:has([type="checkbox"]) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+}

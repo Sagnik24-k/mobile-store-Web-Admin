@@ -9,11 +9,11 @@ const SHOP_KEY = "shop-code";
 export const savedShopCode = () => localStorage.getItem(SHOP_KEY) ?? "";
 export const saveShopCode = (code: string) => localStorage.setItem(SHOP_KEY, code.trim().toUpperCase());
 
-function applyColors(brand: string, accent: string) {
+export function applyColors(brand: string, accent: string) {
   const style = document.documentElement.style;
   style.setProperty("--brand", brand);
   style.setProperty("--on-brand", textColorOn(brand));
-  style.setProperty("--accent", accent);
+  style.setProperty("--brand-accent", accent);
 }
 
 export function useShopProfile(code: string) {

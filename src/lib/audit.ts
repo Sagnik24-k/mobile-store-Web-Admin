@@ -12,8 +12,18 @@ const actions: Record<string, string> = {
   "employee.password_set": "set a password",
   "employee.password_changed": "changed their password",
   "employee.device_signed_out": "signed out a device of",
+  "repair_settings.updated": "changed repair settings",
+  "device_class.created": "added device class",
+  "device_class.updated": "changed device class",
+  "estimate.discounted": "gave a discount on",
+  "job.delivered_on_credit": "delivered on credit",
+  "payment.voided": "voided payment",
+  "payment.refunded": "gave a refund for",
+  "passcode.saved": "saved the passcode of",
+  "passcode.viewed": "opened the passcode of",
+  "passcode.removed": "removed the passcode of",
 };
-const ownActions = new Set(["shop.created", "settings.updated", "employee.password_set", "employee.password_changed"]);
+const ownActions = new Set(["shop.created", "settings.updated", "repair_settings.updated", "employee.password_set", "employee.password_changed"]);
 
 /** "Sumit added employee Rina". Unknown actions show their code instead of disappearing. */
 export function describe(entry: { actor_name: string; action: string; entity_label: string }): string {

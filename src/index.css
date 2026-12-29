@@ -1,33 +1,223 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/inter";
 
-/* --brand and --accent are set from the shop's settings, see lib/brand.ts. */
-@theme inline {
-  --color-brand: var(--brand);
-  --color-on-brand: var(--on-brand);
-  --color-accent: var(--accent);
+/* Paper is white: a printed page always uses the light theme. */
+@custom-variant dark {
+  @media not print {
+    &:is(.dark, .dark *) {
+      @slot;
+    }
+  }
 }
 
-@theme {
-  --font-sans: "Segoe UI", "Noto Sans", "Noto Sans Bengali", "Nirmala UI", system-ui, sans-serif;
-}
-
+/*
+ * Design tokens. The same names and values are used by the Android app (src/global.css there).
+ * --brand, --on-brand and --brand-accent are replaced by the shop's own colors, see lib/brand.ts.
+ */
 :root {
-  --brand: var(--color-slate-800);
-  --on-brand: white;
-  --accent: var(--color-slate-400);
+  --brand: #2563eb;
+  --on-brand: #ffffff;
+  --brand-accent: #f59e0b;
+
+  /* The shop's hue at full strength, so a dark or pale shop color still gives a lively frame. */
+  --vivid: oklch(from var(--brand) 0.52 calc(min(0.2, c * 3)) h);
+  --deep: oklch(from var(--brand) 0.24 calc(min(0.085, c * 1.5)) h);
+
+  /* The menu is dark in both themes. */
+  --night: oklch(from var(--brand) 0.2 calc(min(0.05, c)) h);
+
+  color-scheme: light;
+  --navy: var(--deep);
+  --background: #f1f5fb;
+  --foreground: #111827;
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: #ffffff;
+  --popover-foreground: var(--foreground);
+  --primary: var(--brand);
+  --primary-foreground: var(--on-brand);
+  --secondary: #eef2f7;
+  --secondary-foreground: var(--foreground);
+  --muted: #f1f5f9;
+  --muted-foreground: #56617a;
+  --accent: #f1f5f9;
+  --accent-foreground: var(--foreground);
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+  --ring: var(--vivid);
+
+  /* States. The -soft color is the background, -ink is text on it. */
+  --destructive: #dc2626;
+  --danger-soft: #fee2e2;
+  --danger-ink: #991b1b;
+  --success: #16a34a;
+  --success-soft: #dcfce7;
+  --success-ink: #166534;
+  --warning: #f59e0b;
+  --warning-soft: #fef3c7;
+  --warning-ink: #92400e;
+  --info: #2563eb;
+  --info-soft: #dbeafe;
+  --info-ink: #1e40af;
+
+  /* Checked together for color-blind readers. Keep the order. */
+  --chart-1: #2563eb;
+  --chart-2: #d97706;
+  --chart-3: #0d9488;
+  --chart-4: #7c3aed;
+  --chart-5: #e11d48;
+
+  --radius: 0.75rem;
+
+  --sidebar: var(--night);
+  --sidebar-foreground: rgb(255 255 255 / 0.8);
+  --sidebar-primary: var(--vivid);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgb(255 255 255 / 0.1);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 0.12);
+  --sidebar-ring: rgb(255 255 255 / 0.6);
+}
+
+@media not print {
+  .dark {
+    color-scheme: dark;
+    /* The shop's own color may be too dark to see here, so actions use its lively version. */
+    --vivid: oklch(from var(--brand) 0.57 calc(min(0.2, c * 3)) h);
+    --primary: var(--vivid);
+    --primary-foreground: #ffffff;
+
+    --background: #0c121e;
+    --foreground: #e8edf5;
+    --card: #151d2e;
+    --popover: #1a2438;
+    --secondary: #212c42;
+    --muted: #1d273b;
+    --muted-foreground: #9dabc2;
+    --accent: #243049;
+    --border: #263249;
+    --input: #3a4863;
+
+    --destructive: #ef4444;
+    --danger-soft: #45191f;
+    --danger-ink: #fecaca;
+    --success: #22c55e;
+    --success-soft: #113726;
+    --success-ink: #bbf7d0;
+    --warning-soft: #40300f;
+    --warning-ink: #fde68a;
+    --info: #60a5fa;
+    --info-soft: #17305a;
+    --info-ink: #bfdbfe;
+
+    /* Checked on the dark card. Same order as above. */
+    --chart-1: #3b82f6;
+    --chart-2: #d97706;
+    --chart-3: #0fa697;
+    --chart-4: #8b5cf6;
+    --chart-5: #f43f5e;
+  }
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", "Noto Sans Bengali", "Nirmala UI", system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+
+  --color-brand-accent: var(--brand-accent);
+  --color-navy: var(--navy);
+  --color-vivid: var(--vivid);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-ink: var(--danger-ink);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-ink: var(--success-ink);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-ink: var(--warning-ink);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-ink: var(--info-ink);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: calc(var(--radius) - 2px);
+  --radius-xl: calc(var(--radius) + 2px);
+  --radius-2xl: calc(var(--radius) + 4px);
+
+  --shadow-raised: 0 10px 24px -12px rgb(17 24 39 / 0.45);
+  --shadow-card: 0 1px 2px rgb(17 24 39 / 0.04), 0 4px 12px -6px rgb(17 24 39 / 0.08);
+}
+
+@utility bg-hero {
+  background:
+    radial-gradient(circle at 92% -40%, rgb(255 255 255 / 0.22), transparent 45%),
+    linear-gradient(115deg, var(--deep), var(--vivid) 90%);
 }
 
 @layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
   body {
-    @apply bg-slate-100 text-slate-900 antialiased;
+    @apply bg-background text-foreground antialiased;
+  }
+  .recharts-cartesian-axis-tick-value {
+    fill: var(--muted-foreground);
   }
   button:not(:disabled),
-  [type="checkbox"]:not(:disabled),
-  label:has([type="checkbox"]) {
+  [role="button"]:not(:disabled) {
     cursor: pointer;
   }
-  :focus-visible {
-    outline: 2px solid var(--brand);
-    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Only the paper that was asked for goes to the printer, see components/papers.tsx. */
+@media print {
+  body:has(> .print-area) > :not(.print-area) {
+    display: none;
   }
 }

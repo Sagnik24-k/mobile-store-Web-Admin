@@ -1,7 +1,8 @@
-import type { SetupLink } from "../api-client/index.ts";
+import { Check, Copy, Link2, MessageCircle } from "lucide-react";
 import { useState } from "react";
-import { useDateTime, useSettings } from "../lib/brand";
-import { Button, buttonClass } from "./ui";
+import type { SetupLink } from "@/api-client/index.ts";
+import { Button } from "@/components/kit";
+import { useDateTime, useSettings } from "@/lib/brand";
 
 type Props = { link: SetupLink; employee: { name: string; mobile: string; employee_code: string } };
 
@@ -22,28 +23,38 @@ export function SetupLinkBox({ link, employee }: Props) {
   }
 
   return (
-    <div className="space-y-3 rounded-lg border-2 border-accent bg-white p-5" role="status">
-      <h2 className="font-semibold">Send this link to {employee.name}</h2>
-      <p className="text-sm text-slate-600">
-        They use it to set their own password. It works once, until {dateTime(link.expires_at)}. It is not shown
-        again, but you can create a new one at any time.
-      </p>
-      <p className="rounded bg-slate-100 p-3 font-mono text-sm break-all select-all">{link.url}</p>
-      <div className="flex flex-wrap items-center gap-2">
-        {settings && (
-          <a
-            className={buttonClass("primary")}
-            target="_blank"
-            rel="noreferrer"
-            href={`https://wa.me/${settings.country_code}${employee.mobile}?text=${encodeURIComponent(message)}`}
-          >
-            Send on WhatsApp
-          </a>
-        )}
-        <Button look="plain" onClick={copy}>
-          {copied ? "Copied" : "Copy link"}
-        </Button>
-        {copied === false && <span className="text-sm text-slate-600">Select the link above to copy it.</span>}
+    <div className="flex gap-4 rounded-xl border border-primary/30 bg-card p-5 shadow-card" role="status">
+      <span className="hidden size-10 shrink-0 place-items-center rounded-lg bg-info-soft text-info-ink sm:grid">
+        <Link2 className="size-5" aria-hidden />
+      </span>
+      <div className="min-w-0 flex-1 space-y-3">
+        <div>
+          <h2 className="font-semibold tracking-tight">Send this link to {employee.name}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            They use it to set their own password. It works once, until {dateTime(link.expires_at)}. It is not shown
+            again, but you can create a new one at any time.
+          </p>
+        </div>
+        <p className="rounded-lg bg-muted p-3 font-mono text-sm break-all select-all">{link.url}</p>
+        <div className="flex flex-wrap items-center gap-2">
+          {settings && (
+            <Button asChild>
+              <a
+                target="_blank"
+                rel="noreferrer"
+                href={`https://wa.me/${settings.country_code}${employee.mobile}?text=${encodeURIComponent(message)}`}
+              >
+                <MessageCircle /> Send on WhatsApp
+              </a>
+            </Button>
+          )}
+          <Button variant="outline" onClick={copy}>
+            {copied ? <Check /> : <Copy />} {copied ? "Copied" : "Copy link"}
+          </Button>
+          {copied === false && (
+            <span className="text-sm text-muted-foreground">Select the link above to copy it.</span>
+          )}
+        </div>
       </div>
     </div>
   );

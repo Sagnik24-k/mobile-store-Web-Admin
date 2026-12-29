@@ -1,92 +1,108 @@
-import { call, type EmployeeStatus } from "../api-client/index.ts";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router";
-import { Loaded, PageTitle, Panel, StatusBadge } from "../components/ui";
-import { describe } from "../lib/audit";
-import { useDateTime } from "../lib/brand";
-import { api, useCan, useMe } from "../lib/session";
+import { LayoutDashboard, Plus, UserPlus } from "lucide-react";
+import { call } from "@/api-client/index.ts";
+import { Donut, Figures, Hero, HeroAction, More } from "@/components/figures";
+import { EmptyState, Loaded, Panel } from "@/components/kit";
+import { Skeleton } from "@/components/ui/skeleton";
+import { toDashboard } from "@/lib/dashboard";
+import { useFormat } from "@/lib/format";
+import { REFRESH, paths } from "@/lib/live";
+import { api, useCan, useMe } from "@/lib/session";
+import { ReceptionDesk, TechnicianBench } from "@/pages/Desk";
+import { OwnerDashboard } from "@/screens/OwnerDashboard";
 
-const order: EmployeeStatus[] = ["ACTIVE", "INVITED", "SUSPENDED"];
-
-function Staff() {
+function Team() {
   const employees = useQuery({ queryKey: ["employees"], queryFn: () => call(api.GET("/api/v1/employees")) });
   return (
-    <Panel
-      title="Staff"
-      action={
-        <Link className="text-sm font-medium underline" to="/employees">
-          Manage
-        </Link>
-      }
-    >
+    <Panel title="Team" description="Everyone with a login." action={<More to="/employees">All</More>}>
       <Loaded query={employees}>
-        {(list) => (
-          <dl className="space-y-2">
-            {order.map((status) => (
-              <div key={status} className="flex items-center justify-between">
-                <dt>
-                  <StatusBadge status={status} />
-                </dt>
-                <dd className="text-lg font-semibold tabular-nums">
-                  {list.filter((employee) => employee.status === status).length}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )}
+        {(list) => {
+          const count = (status: string) => list.filter((person) => person.status === status).length;
+          return (
+            <Donut
+              total={list.length}
+              caption={list.length === 1 ? "person" : "people"}
+              slices={[
+                { label: "Active", value: count("ACTIVE"), color: "var(--chart-1)" },
+                { label: "Invited", value: count("INVITED"), color: "var(--chart-2)" },
+                { label: "Suspended", value: count("SUSPENDED"), color: "var(--chart-5)" },
+              ]}
+            />
+          );
+        }}
       </Loaded>
     </Panel>
   );
 }
 
-function Recent() {
-  const dateTime = useDateTime();
-  const entries = useQuery({
-    queryKey: ["audit", "recent"],
-    queryFn: () => call(api.GET("/api/v1/audit-log")),
-  });
-  return (
-    <Panel
-      title="Recent changes"
-      action={
-        <Link className="text-sm font-medium underline" to="/audit">
-          See all
-        </Link>
-      }
-    >
-      <Loaded query={entries}>
-        {(list) => (
-          <ul className="max-h-96 divide-y divide-slate-100 overflow-y-auto text-sm">
-            {list.map((entry) => (
-              <li key={entry.id} className="flex flex-wrap justify-between gap-x-4 py-2">
-                <span>{describe(entry)}</span>
-                <span className="text-slate-500">{dateTime(entry.at)}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Loaded>
-    </Panel>
-  );
-}
+const Waiting = () => (
+  <div className="space-y-6" role="status" aria-label="Loading">
+    <Skeleton className="h-24 rounded-2xl" />
+    <Figures>
+      {[1, 2, 3, 4].map((key) => (
+        <Skeleton key={key} className="h-36 rounded-2xl" />
+      ))}
+    </Figures>
+    <Skeleton className="h-80 rounded-2xl" />
+  </div>
+);
 
-export function Overview() {
+function Owner() {
+  const { locale } = useFormat();
   const me = useMe();
   const can = useCan();
-  const staff = can("employee.manage");
-  const audit = can("audit.view");
+  const report = useQuery({
+    queryKey: ["dashboard"],
+    queryFn: () => call(api.GET("/api/v1/reports/dashboard")),
+    refetchInterval: REFRESH,
+  });
+  return (
+    <Loaded query={report} skeleton={<Waiting />}>
+      {(data) => (
+        <OwnerDashboard
+          name={me.name}
+          data={toDashboard(data, locale)}
+          paths={{ jobs: paths.jobs, payments: paths.payments, technicians: paths.technicians }}
+          actions={
+            <>
+              {can("job.receive") && (
+                <HeroAction to={paths.receive} icon={Plus} main>
+                  Receive new phone
+                </HeroAction>
+              )}
+              {can("employee.manage") && (
+                <HeroAction to="/employees/new" icon={UserPlus}>
+                  Add employee
+                </HeroAction>
+              )}
+            </>
+          }
+        >
+          {can("employee.manage") && <Team />}
+        </OwnerDashboard>
+      )}
+    </Loaded>
+  );
+}
+
+function Other() {
+  const me = useMe();
   return (
     <>
-      <PageTitle>Hello, {me.name}</PageTitle>
-      {!staff && !audit && (
-        <Panel>
-          <p>You are signed in as {me.roles.join(", ")}. Screens for your work will appear here when they are ready.</p>
-        </Panel>
-      )}
-      <div className="grid items-start gap-5 lg:grid-cols-[18rem_1fr]">
-        {staff && <Staff />}
-        {audit && <Recent />}
-      </div>
+      <Hero title={`Hello, ${me.name}`} text={`${me.shop_name} · ${me.roles.join(", ")}`} />
+      <Panel>
+        <EmptyState icon={LayoutDashboard} title="Choose a page from the menu">
+          Your role has no overview of its own. The owner can change what you may do.
+        </EmptyState>
+      </Panel>
     </>
   );
+}
+
+/** First page. Everyone sees the numbers of their own work; the server decides which it gives out. */
+export function Overview() {
+  const can = useCan();
+  if (can("finance.view")) return <Owner />;
+  if (can("job.view_all")) return <ReceptionDesk />;
+  return can("job.repair") ? <TechnicianBench /> : <Other />;
 }

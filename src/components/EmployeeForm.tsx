@@ -2,8 +2,9 @@ import { call, type Employee, type EmployeeCreate } from "../api-client/index.ts
 import { useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { api } from "../lib/session";
-import { PermissionChecks } from "./PermissionChecks";
-import { Button, Field, Loaded, Notice, Panel, fieldErrors } from "./ui";
+import { CheckRow, PermissionChecks } from "./PermissionChecks";
+import { Button, Loaded, Notice, Panel, Status, TextField, fieldErrors } from "./kit";
+import { FieldError, FieldLegend, FieldSet } from "./ui/field";
 
 type Props = {
   employee?: Employee;
@@ -39,20 +40,20 @@ export function EmployeeForm({ employee, onSubmit, error, busy }: Props) {
 
   return (
     <form className="space-y-5" onSubmit={submit}>
-      <Panel title="Details">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Full name" {...text("name")} required />
-          <Field
+      <Panel title="Details" description="Who they are and how to reach them.">
+        <div className="grid items-start gap-5 sm:grid-cols-2">
+          <TextField label="Full name" {...text("name")} required />
+          <TextField
             label="Employee ID"
             {...text("employee_code")}
             required
             disabled={!!employee}
             hint={employee ? "The ID cannot be changed." : "For example, letters and a number. It cannot be changed later."}
           />
-          <Field label="Mobile number" type="tel" {...text("mobile")} required />
-          <Field label="Email (optional)" type="email" {...text("email")} />
-          <Field label="Designation (optional)" {...text("designation")} />
-          <Field label="Address (optional)" {...text("address")} />
+          <TextField label="Mobile number" type="tel" {...text("mobile")} required />
+          <TextField label="Email (optional)" type="email" {...text("email")} />
+          <TextField label="Designation (optional)" {...text("designation")} />
+          <TextField label="Address (optional)" {...text("address")} />
         </div>
       </Panel>
       <Loaded query={roles}>
@@ -61,36 +62,34 @@ export function EmployeeForm({ employee, onSubmit, error, busy }: Props) {
           const isOwner = chosen.some((role) => role.is_owner);
           const fromRoles = new Set(chosen.flatMap((role) => role.permissions));
           return (
-            <Panel title="Access">
-              <fieldset>
-                <legend className="mb-1 text-sm font-semibold text-slate-600">Roles</legend>
-                <div className="flex flex-wrap gap-x-6">
+            <Panel title="Access" description="What they can see and do.">
+              <FieldSet className="gap-0">
+                <FieldLegend variant="label" className="text-muted-foreground">
+                  Roles
+                </FieldLegend>
+                <div className="flex flex-wrap gap-x-8">
                   {roleList.map((role) => (
-                    <label key={role.id} className="flex min-h-10 items-center gap-2">
-                      <input
-                        type="checkbox"
-                        className="size-4 accent-brand"
-                        checked={values.role_ids.includes(role.id)}
-                        onChange={(event) =>
-                          setValues({
-                            ...values,
-                            role_ids: event.target.checked
-                              ? [...values.role_ids, role.id]
-                              : values.role_ids.filter((id) => id !== role.id),
-                          })
-                        }
-                      />
+                    <CheckRow
+                      key={role.id}
+                      checked={values.role_ids.includes(role.id)}
+                      onChange={(on) =>
+                        setValues({
+                          ...values,
+                          role_ids: on ? [...values.role_ids, role.id] : values.role_ids.filter((id) => id !== role.id),
+                        })
+                      }
+                    >
                       {role.name}
-                    </label>
+                    </CheckRow>
                   ))}
                 </div>
-                {errors["role_ids"] && <p className="text-sm text-red-700">Choose at least one role.</p>}
-              </fieldset>
+                {errors["role_ids"] && <FieldError>Choose at least one role.</FieldError>}
+              </FieldSet>
               {isOwner ? (
-                <p className="mt-4 text-sm text-slate-600">An owner can do everything, including managing staff.</p>
+                <p className="mt-4 text-sm text-muted-foreground">An owner can do everything, including managing staff.</p>
               ) : (
-                <div className="mt-5 border-t border-slate-200 pt-5">
-                  <p className="mb-4 text-sm text-slate-600">
+                <div className="mt-5 border-t pt-5">
+                  <p className="mb-4 text-sm text-muted-foreground">
                     Ticks come from the roles. Change one to make an exception for this person only.
                   </p>
                   <Loaded query={permissions}>
@@ -105,9 +104,7 @@ export function EmployeeForm({ employee, onSubmit, error, busy }: Props) {
                         }}
                         note={(code) =>
                           (values.overrides?.[code] ?? fromRoles.has(code)) !== fromRoles.has(code) && (
-                            <span className="rounded bg-amber-100 px-1.5 text-xs font-medium text-amber-900">
-                              exception
-                            </span>
+                            <Status tone="warning">exception</Status>
                           )
                         }
                       />

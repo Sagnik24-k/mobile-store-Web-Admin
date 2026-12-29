@@ -1,5 +1,25 @@
-import type { Permission } from "../api-client/index.ts";
 import type { ReactNode } from "react";
+import type { Permission } from "@/api-client/index.ts";
+import { Checkbox } from "@/components/ui/checkbox";
+import { FieldLegend, FieldSet } from "@/components/ui/field";
+import { Label } from "@/components/ui/label";
+
+export function CheckRow({
+  checked,
+  onChange,
+  children,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  children: ReactNode;
+}) {
+  return (
+    <Label className="-mx-2 flex min-h-9 cursor-pointer items-center gap-2.5 rounded-md px-2 leading-snug font-normal hover:bg-muted">
+      <Checkbox checked={checked} onCheckedChange={(value) => onChange(value === true)} />
+      {children}
+    </Label>
+  );
+}
 
 type Props = {
   permissions: Permission[];
@@ -13,25 +33,21 @@ export function PermissionChecks({ permissions, checked, onToggle, note }: Props
   const grantable = permissions.filter((permission) => !permission.owner_only);
   const groups = [...new Set(grantable.map((permission) => permission.group))];
   return (
-    <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+    <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2 xl:grid-cols-3">
       {groups.map((group) => (
-        <fieldset key={group}>
-          <legend className="mb-1 text-sm font-semibold text-slate-600">{group}</legend>
+        <FieldSet key={group} className="gap-0">
+          <FieldLegend variant="label" className="text-muted-foreground">
+            {group}
+          </FieldLegend>
           {grantable
             .filter((permission) => permission.group === group)
             .map(({ code, label }) => (
-              <label key={code} className="flex min-h-9 items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  className="size-4 accent-brand"
-                  checked={checked(code)}
-                  onChange={(event) => onToggle(code, event.target.checked)}
-                />
+              <CheckRow key={code} checked={checked(code)} onChange={(on) => onToggle(code, on)}>
                 {label}
                 {note?.(code)}
-              </label>
+              </CheckRow>
             ))}
-        </fieldset>
+        </FieldSet>
       ))}
     </div>
   );

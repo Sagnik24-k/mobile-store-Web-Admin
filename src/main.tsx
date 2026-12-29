@@ -1,10 +1,12 @@
 import { ApiError } from "./api-client/index.ts";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { StrictMode, type ReactNode } from "react";
+import { StrictMode, Suspense, lazy, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
-import { Layout } from "./components/Layout";
-import { Button } from "./components/ui";
+import { Button } from "./components/kit";
+import { StaffLayout } from "./components/StaffLayout";
+import { Toaster } from "./components/ui/sonner";
+import { TooltipProvider } from "./components/ui/tooltip";
 import "./index.css";
 import { savedShopCode, useShopProfile } from "./lib/brand";
 import { session, useCan, useSession } from "./lib/session";
@@ -17,7 +19,15 @@ import { Overview } from "./pages/Overview";
 import { Roles } from "./pages/Roles";
 import { Settings } from "./pages/Settings";
 import { SetupPassword } from "./pages/SetupPassword";
+import { Customers, CustomerPage } from "./pages/Customers";
+import { Devices } from "./pages/Devices";
+import { JobPage } from "./pages/JobPage";
+import { Jobs } from "./pages/Jobs";
+import { Payments } from "./pages/Payments";
+import { ReceivePhone } from "./pages/ReceivePhone";
 import { DoorPage, SignIn } from "./pages/SignIn";
+import { Technicians } from "./pages/Technicians";
+import { Track } from "./pages/Track";
 
 const queries = new QueryClient({
   defaultOptions: {
@@ -49,8 +59,16 @@ function App() {
   const staff = (page: ReactNode) => <Need permission="employee.manage">{page}</Need>;
   return (
     <Routes>
-      <Route element={<Layout />}>
+      <Route element={<StaffLayout />}>
         <Route index element={<Overview />} />
+        <Route path="receive" element={<Need permission="job.receive">{<ReceivePhone />}</Need>} />
+        <Route path="jobs" element={<Jobs />} />
+        <Route path="jobs/:id" element={<JobPage />} />
+        <Route path="customers" element={<Need permission="customer.manage">{<Customers />}</Need>} />
+        <Route path="customers/:id" element={<Need permission="customer.manage">{<CustomerPage />}</Need>} />
+        <Route path="devices" element={<Need permission="customer.manage">{<Devices />}</Need>} />
+        <Route path="payments" element={<Need permission="payment.collect">{<Payments />}</Need>} />
+        <Route path="technicians" element={<Need permission="job.assign">{<Technicians />}</Need>} />
         <Route path="employees" element={staff(<Employees />)} />
         <Route path="employees/new" element={staff(<NewEmployee />)} />
         <Route path="employees/:id" element={staff(<EmployeePage />)} />
@@ -64,23 +82,49 @@ function App() {
   );
 }
 
-const settingPassword = window.location.pathname === "/setup-password";
-if (!settingPassword) void session.resume();
+const { pathname } = window.location;
+const settingPassword = pathname === "/setup-password";
+/** The customer's private link. It needs no sign-in. */
+const tracked = /^\/track\/([^/]+)$/.exec(pathname)?.[1];
+// Drafts of screens whose backend does not exist yet, with sample data. Left out of the production build.
+const Preview = import.meta.env.DEV && /^\/preview(\/|$)/.test(pathname) ? lazy(() => import("./preview/Preview")) : null;
+const Agentation = import.meta.env.DEV
+  ? lazy(() => import("agentation").then((m) => ({ default: m.Agentation })))
+  : null;
+if (!settingPassword && !tracked && !Preview) void session.resume();
 // The next person on this computer must not see the previous person's data.
 session.subscribe(() => {
   if (session.getState().status === "signed-out") queries.clear();
 });
 
+function Start() {
+  if (settingPassword) return <SetupPassword />;
+  if (tracked) return <Track token={tracked} />;
+  return (
+    <BrowserRouter>
+      {Preview ? (
+        <Suspense>
+          <Preview />
+        </Suspense>
+      ) : (
+        <App />
+      )}
+    </BrowserRouter>
+  );
+}
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queries}>
-      {settingPassword ? (
-        <SetupPassword />
-      ) : (
-        <BrowserRouter>
-          <App />
-        </BrowserRouter>
-      )}
+      <TooltipProvider>
+        <Start />
+        <Toaster position="top-center" />
+        {Agentation && (
+          <Suspense>
+            <Agentation />
+          </Suspense>
+        )}
+      </TooltipProvider>
     </QueryClientProvider>
   </StrictMode>,
 );

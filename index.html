@@ -6,6 +6,12 @@
     <meta name="robots" content="noindex" />
     <meta name="referrer" content="no-referrer" />
     <link rel="icon" href="data:," />
+    <script>
+      // Before anything is drawn. The rest is in src/lib/theme.ts.
+      const theme = localStorage.getItem("theme");
+      const dark = theme ? theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.classList.toggle("dark", dark);
+    </script>
     <title>%APP_NAME%</title>
   </head>
   <body>

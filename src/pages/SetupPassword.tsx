@@ -3,7 +3,7 @@ import createClient from "openapi-fetch";
 import { useMutation } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import type { paths } from "../api-client/index.ts";
-import { Button, Field, Notice, buttonClass, fieldErrors } from "../components/ui";
+import { Button, Notice, TextField, fieldErrors } from "../components/kit";
 import { saveShopCode } from "../lib/brand";
 import { DoorPage } from "./SignIn";
 
@@ -35,16 +35,16 @@ export function SetupPassword() {
           Sign in to the app or here with shop code <strong>{setup.data.shop_code}</strong> and employee ID{" "}
           <strong>{setup.data.employee_code}</strong>.
         </p>
-        <a className={`${buttonClass("primary")} mt-5 w-full`} href="/">
-          Sign in here
-        </a>
+        <Button asChild size="lg" className="mt-6 w-full">
+          <a href="/">Sign in here</a>
+        </Button>
       </DoorPage>
     );
   }
   return (
     <DoorPage title="Set your password">
-      <form className="space-y-4" onSubmit={submit}>
-        <Field
+      <form className="space-y-5" onSubmit={submit}>
+        <TextField
           label="New password"
           type="password"
           value={password}
@@ -53,7 +53,7 @@ export function SetupPassword() {
           error={fieldErrors(setup.error)["password"]}
           required
         />
-        <Field
+        <TextField
           label="Repeat password"
           type="password"
           value={repeat}
@@ -63,7 +63,7 @@ export function SetupPassword() {
           required
         />
         <Notice error={setup.error} />
-        <Button type="submit" className="w-full" busy={setup.isPending}>
+        <Button type="submit" size="lg" className="w-full" busy={setup.isPending}>
           Save password
         </Button>
       </form>

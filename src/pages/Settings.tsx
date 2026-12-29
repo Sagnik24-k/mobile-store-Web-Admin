@@ -1,9 +1,13 @@
+import { Settings2 } from "lucide-react";
 import { call, type ShopSettings } from "../api-client/index.ts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { Button, Field, Loaded, Notice, PageTitle, Panel, fieldErrors } from "../components/ui";
+import { toast } from "sonner";
+import { Button, Loaded, Notice, PageTitle, Panel, TextField, fieldErrors } from "../components/kit";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
 import { useSettings } from "../lib/brand";
 import { api } from "../lib/session";
+import { RepairSettingsForm } from "./RepairSettings";
 
 type Key = keyof ShopSettings;
 
@@ -22,11 +26,12 @@ const labels: Record<Key, string> = {
   session_days: "Days before an unused device is signed out",
   setup_link_hours: "Hours a password link works",
 };
-const groups: [string, Key[]][] = [
-  ["Look", ["brand_color", "accent_color"]],
-  ["Region", ["timezone", "country_code", "mobile_digits", "mobile_first_digits"]],
+const groups: [string, string, Key[]][] = [
+  ["Look", "Colors of this portal and the staff app.", ["brand_color", "accent_color"]],
+  ["Region", "Used for dates and to check mobile numbers.", ["timezone", "country_code", "mobile_digits", "mobile_first_digits"]],
   [
     "Login security",
+    "How long logins last and when they are blocked.",
     [
       "password_min_length",
       "login_max_failures",
@@ -46,7 +51,10 @@ function SettingsForm({ settings }: { settings: ShopSettings }) {
       const changed = Object.entries(values).filter(([key, value]) => settings[key as Key] !== value);
       return call(api.PATCH("/api/v1/settings", { body: Object.fromEntries(changed) }));
     },
-    onSuccess: (saved) => cache.setQueryData(["settings"], saved),
+    onSuccess: (saved) => {
+      cache.setQueryData(["settings"], saved);
+      toast.success("Settings saved.");
+    },
   });
   const errors = fieldErrors(save.error);
   const submit = (event: FormEvent) => {
@@ -57,11 +65,11 @@ function SettingsForm({ settings }: { settings: ShopSettings }) {
     key.endsWith("_color") ? "color" : typeof settings[key] === "number" ? "number" : "text";
   return (
     <form className="space-y-5" onSubmit={submit}>
-      {groups.map(([title, keys]) => (
-        <Panel key={title} title={title}>
-          <div className="grid items-end gap-4 sm:grid-cols-2">
+      {groups.map(([title, description, keys]) => (
+        <Panel key={title} title={title} description={description}>
+          <div className="grid items-end gap-5 sm:grid-cols-2">
             {keys.map((key) => (
-              <Field
+              <TextField
                 key={key}
                 label={labels[key]}
                 type={type(key)}
@@ -84,11 +92,6 @@ function SettingsForm({ settings }: { settings: ShopSettings }) {
         <Button type="submit" busy={save.isPending}>
           Save settings
         </Button>
-        {save.isSuccess && (
-          <span role="status" className="text-sm text-emerald-800">
-            Settings saved.
-          </span>
-        )}
       </div>
     </form>
   );
@@ -97,9 +100,20 @@ function SettingsForm({ settings }: { settings: ShopSettings }) {
 export function Settings() {
   const settings = useSettings();
   return (
-    <>
-      <PageTitle>Settings</PageTitle>
-      <Loaded query={settings}>{(data) => <SettingsForm settings={data} />}</Loaded>
-    </>
+    <div className="max-w-4xl">
+      <PageTitle icon={Settings2} hue="orange" description="These apply to the whole shop.">Settings</PageTitle>
+      <Tabs defaultValue="repairs" className="gap-5">
+        <TabsList>
+          <TabsTrigger value="repairs">Repairs and fees</TabsTrigger>
+          <TabsTrigger value="shop">Look and security</TabsTrigger>
+        </TabsList>
+        <TabsContent value="repairs">
+          <RepairSettingsForm />
+        </TabsContent>
+        <TabsContent value="shop">
+          <Loaded query={settings}>{(data) => <SettingsForm settings={data} />}</Loaded>
+        </TabsContent>
+      </Tabs>
+    </div>
   );
 }

@@ -1,7 +1,8 @@
 import { call } from "../api-client/index.ts";
 import { useMutation } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { Button, Field, Notice, PageTitle, Panel, fieldErrors } from "../components/ui";
+import { Button, Notice, PageTitle, Panel, TextField, fieldErrors, Person } from "../components/kit";
+import { toast } from "sonner";
 import { api, useMe } from "../lib/session";
 
 export function Account() {
@@ -14,6 +15,7 @@ export function Account() {
     onSuccess: () => {
       setCurrent("");
       setNext("");
+      toast.success("Password changed. Your other devices were signed out.");
     },
   });
   const errors = fieldErrors(change.error);
@@ -25,14 +27,20 @@ export function Account() {
     <>
       <PageTitle>My account</PageTitle>
       <div className="max-w-md space-y-5">
-        <Panel title={me.name}>
-          <p className="text-sm text-slate-600">
-            {me.employee_code}, {me.roles.join(", ")}
-          </p>
+        <Panel>
+          <div className="flex items-center gap-4">
+            <Person name={me.name} size="lg" />
+            <div>
+              <p className="text-base font-semibold tracking-tight">{me.name}</p>
+              <p className="text-muted-foreground">
+                {me.employee_code} · {me.roles.join(", ")}
+              </p>
+            </div>
+          </div>
         </Panel>
         <Panel title="Change password">
-          <form className="space-y-4" onSubmit={submit}>
-            <Field
+          <form className="space-y-5" onSubmit={submit}>
+            <TextField
               label="Current password"
               type="password"
               autoComplete="current-password"
@@ -41,7 +49,7 @@ export function Account() {
               error={errors["current_password"]}
               required
             />
-            <Field
+            <TextField
               label="New password"
               type="password"
               autoComplete="new-password"
@@ -51,11 +59,6 @@ export function Account() {
               required
             />
             <Notice error={change.error} />
-            {change.isSuccess && (
-              <p role="status" className="text-sm text-emerald-800">
-                Password changed. Your other devices were signed out.
-              </p>
-            )}
             <Button type="submit" busy={change.isPending}>
               Change password
             </Button>

@@ -22,6 +22,7 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       { name: "app-name", transformIndexHtml: (html) => html.replaceAll("%APP_NAME%", appName) },
     ],
+    resolve: { alias: { "@": `${import.meta.dirname}/src` } },
     define: { __APP_NAME__: JSON.stringify(appName) },
     server,
     preview: server,

@@ -1,9 +1,11 @@
 import { call, type Employee, type EmployeeCreate } from "../api-client/index.ts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useParams } from "react-router";
+import { ArrowLeft, KeyRound, LogOut, MonitorSmartphone, UserCheck, UserX } from "lucide-react";
+import { Link, useParams } from "react-router";
+import { toast } from "sonner";
 import { EmployeeForm } from "../components/EmployeeForm";
 import { SetupLinkBox } from "../components/SetupLinkBox";
-import { Button, Loaded, Notice, PageTitle, Panel, StatusBadge } from "../components/ui";
+import { Button, Confirm, EmployeeState, Loaded, Notice, PageTitle, Panel } from "../components/kit";
 import { useDateTime } from "../lib/brand";
 import { api, session, useMe } from "../lib/session";
 
@@ -29,27 +31,28 @@ function Devices({ params }: { params: { path: { employee_id: string } } }) {
     onSettled: () => cache.invalidateQueries({ queryKey: key }),
   });
   return (
-    <>
+    <div className="grid items-start gap-6 lg:grid-cols-2">
       <Panel title="Signed-in devices">
         <Notice error={signOut.error} />
         <Loaded query={devices}>
           {(list) =>
             list.length ? (
-              <ul className="divide-y divide-slate-100 text-sm">
+              <ul className="divide-y text-sm">
                 {list.map((device) => (
-                  <li key={device.id} className="flex flex-wrap items-center justify-between gap-3 py-2">
-                    <span>
+                  <li key={device.id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
+                    <MonitorSmartphone className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+                    <span className="min-w-0 flex-1">
                       {device.device_name ?? device.client}
-                      <span className="block text-slate-500">Last used {dateTime(device.refreshed_at)}</span>
+                      <span className="block text-muted-foreground">Last used {dateTime(device.refreshed_at)}</span>
                     </span>
-                    <Button look="plain" busy={signOut.isPending} onClick={() => signOut.mutate(device.id)}>
-                      Sign out
+                    <Button variant="outline" size="sm" busy={signOut.isPending} onClick={() => signOut.mutate(device.id)}>
+                      <LogOut /> Sign out
                     </Button>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-slate-600">Not signed in anywhere.</p>
+              <p className="text-sm text-muted-foreground">Not signed in anywhere.</p>
             )
           }
         </Loaded>
@@ -58,23 +61,23 @@ function Devices({ params }: { params: { path: { employee_id: string } } }) {
         <Loaded query={history}>
           {(list) =>
             list.length ? (
-              <ul className="max-h-72 divide-y divide-slate-100 overflow-y-auto text-sm">
+              <ul className="max-h-72 divide-y overflow-y-auto text-sm">
                 {list.map((login) => (
                   <li key={login.id} className="flex flex-wrap justify-between gap-x-4 py-2">
-                    <span className={login.success ? "" : "text-red-700"}>
+                    <span className={login.success ? "" : "text-danger-ink"}>
                       {login.success ? "Signed in" : `Refused: ${login.reason}`} ({login.device_name ?? login.client})
                     </span>
-                    <span className="text-slate-500">{dateTime(login.at)}</span>
+                    <span className="text-muted-foreground">{dateTime(login.at)}</span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-slate-600">No logins yet.</p>
+              <p className="text-sm text-muted-foreground">No logins yet.</p>
             )
           }
         </Loaded>
       </Panel>
-    </>
+    </div>
   );
 }
 
@@ -88,6 +91,7 @@ function EmployeeDetails({ employee }: { employee: Employee }) {
     mutationFn: ({ employee_code: _, ...body }: EmployeeCreate) =>
       call(api.PATCH("/api/v1/employees/{employee_id}", { params, body })),
     onSuccess: async () => {
+      toast.success("Changes saved.");
       await onSuccess();
       if (employee.id === me.id) await session.loadMe();
     },
@@ -104,40 +108,48 @@ function EmployeeDetails({ employee }: { employee: Employee }) {
     mutationFn: () => call(api.POST("/api/v1/employees/{employee_id}/setup-link", { params })),
     onSuccess,
   });
-  const askSuspend = () => {
-    if (suspended || window.confirm(`Suspend ${employee.name}? They are signed out everywhere immediately.`)) {
-      toggle.mutate();
-    }
-  };
-
   return (
-    <div className="space-y-5">
+    <div className="max-w-4xl space-y-6">
+      <Button asChild variant="ghost" size="sm" className="-ml-3 mb-2 text-muted-foreground">
+        <Link to="/employees">
+          <ArrowLeft /> Employees
+        </Link>
+      </Button>
       <PageTitle
+        description={`${employee.employee_code} · ${employee.roles.map((role) => role.name).join(", ")}`}
         action={
           <div className="flex flex-wrap gap-2">
             {!suspended && (
-              <Button look="plain" busy={link.isPending} onClick={() => link.mutate()}>
-                New password link
+              <Button variant="outline" busy={link.isPending} onClick={() => link.mutate()}>
+                <KeyRound /> New password link
               </Button>
             )}
-            {employee.id !== me.id && (
-              <Button look={suspended ? "plain" : "danger"} busy={toggle.isPending} onClick={askSuspend}>
-                {suspended ? "Reactivate" : "Suspend"}
+            {employee.id !== me.id && suspended && (
+              <Button busy={toggle.isPending} onClick={() => toggle.mutate()}>
+                <UserCheck /> Reactivate
               </Button>
+            )}
+            {employee.id !== me.id && !suspended && (
+              <Confirm
+                title={`Suspend ${employee.name}?`}
+                text="They are signed out everywhere immediately and cannot sign in until you reactivate them."
+                action="Suspend now"
+                danger
+                onConfirm={() => toggle.mutate()}
+              >
+                <Button variant="destructive" busy={toggle.isPending}>
+                  <UserX /> Suspend
+                </Button>
+              </Confirm>
             )}
           </div>
         }
       >
-        {employee.name} <StatusBadge status={employee.status} />
+        {employee.name} <EmployeeState status={employee.status} />
       </PageTitle>
       <Notice error={toggle.error ?? link.error} />
       {link.data && !suspended && <SetupLinkBox link={link.data} employee={employee} />}
       <EmployeeForm employee={employee} onSubmit={save.mutate} error={save.error} busy={save.isPending} />
-      {save.isSuccess && (
-        <p role="status" className="text-sm text-emerald-800">
-          Changes saved.
-        </p>
-      )}
       <Devices params={params} />
     </div>
   );

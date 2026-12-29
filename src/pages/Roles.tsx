@@ -1,8 +1,10 @@
 import { call, type Permission, type Role } from "../api-client/index.ts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Lock, Pencil, Plus, Trash2, ShieldCheck } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { PermissionChecks } from "../components/PermissionChecks";
-import { Button, Field, Loaded, Notice, PageTitle, Panel, fieldErrors } from "../components/ui";
+import { Button, Confirm, Loaded, Notice, PageTitle, Panel, TextField, fieldErrors } from "../components/kit";
+import { Badge } from "../components/ui/badge";
 import { api } from "../lib/session";
 
 function RoleEditor({ role, permissions, onDone }: { role?: Role; permissions: Permission[]; onDone: () => void }) {
@@ -31,9 +33,9 @@ function RoleEditor({ role, permissions, onDone }: { role?: Role; permissions: P
     save.mutate();
   };
   return (
-    <form className="space-y-5" onSubmit={submit}>
+    <form className="space-y-6" onSubmit={submit}>
       <div className="max-w-sm">
-        <Field
+        <TextField
           label="Role name"
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -51,17 +53,21 @@ function RoleEditor({ role, permissions, onDone }: { role?: Role; permissions: P
         <Button type="submit" busy={save.isPending}>
           Save role
         </Button>
-        <Button look="plain" onClick={onDone}>
+        <Button variant="ghost" onClick={onDone}>
           Cancel
         </Button>
         {role && (
-          <Button
-            look="danger"
-            busy={remove.isPending}
-            onClick={() => window.confirm(`Delete the role ${role.name}?`) && remove.mutate()}
+          <Confirm
+            title={`Delete the role ${role.name}?`}
+            text="People who have it lose what it allows. This cannot be undone."
+            action="Delete"
+            danger
+            onConfirm={() => remove.mutate()}
           >
-            Delete role
-          </Button>
+            <Button variant="destructive" className="ml-auto" busy={remove.isPending}>
+              <Trash2 /> Delete role
+            </Button>
+          </Confirm>
         )}
       </div>
     </form>
@@ -75,7 +81,16 @@ export function Roles() {
   const done = () => setEditing(null);
   return (
     <>
-      <PageTitle action={editing !== "new" && <Button onClick={() => setEditing("new")}>Add role</Button>}>
+      <PageTitle icon={ShieldCheck} hue="teal"
+        description="A role is a set of permissions you can give to several people."
+        action={
+          editing !== "new" && (
+            <Button onClick={() => setEditing("new")}>
+              <Plus /> Add role
+            </Button>
+          )
+        }
+      >
         Roles
       </PageTitle>
       <Loaded query={permissions}>
@@ -95,8 +110,8 @@ export function Roles() {
                     action={
                       !role.is_owner &&
                       editing !== role.id && (
-                        <Button look="plain" onClick={() => setEditing(role.id)}>
-                          Edit
+                        <Button variant="outline" size="sm" onClick={() => setEditing(role.id)}>
+                          <Pencil /> Edit
                         </Button>
                       )
                     }
@@ -104,14 +119,22 @@ export function Roles() {
                     {editing === role.id ? (
                       <RoleEditor role={role} permissions={all} onDone={done} />
                     ) : (
-                      <p className="text-sm text-slate-600">
-                        {role.is_owner
-                          ? "Everything. This role cannot be changed."
-                          : all
-                              .filter((permission) => role.permissions.includes(permission.code))
-                              .map((permission) => permission.label)
-                              .join(" · ") || "No permissions yet."}
-                      </p>
+                      <div className="flex flex-wrap items-center gap-1.5 text-muted-foreground">
+                        {role.is_owner && (
+                          <>
+                            <Lock className="size-4" aria-hidden /> Everything. This role cannot be changed.
+                          </>
+                        )}
+                        {!role.is_owner && !role.permissions.length && "No permissions yet."}
+                        {!role.is_owner &&
+                          all
+                            .filter((permission) => role.permissions.includes(permission.code))
+                            .map((permission) => (
+                              <Badge key={permission.code} variant="secondary" className="h-6 rounded-md">
+                                {permission.label}
+                              </Badge>
+                            ))}
+                      </div>
                     )}
                   </Panel>
                 ))

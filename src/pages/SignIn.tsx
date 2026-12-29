@@ -1,18 +1,66 @@
 import { useMutation } from "@tanstack/react-query";
+import { CircleCheck, ClipboardList, PackageCheck, ScanSearch, Smartphone, Wrench } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
-import { Button, Field, Notice } from "../components/ui";
-import { saveShopCode, savedShopCode, useShopProfile } from "../lib/brand";
-import { session } from "../lib/session";
+import { ShopMark } from "@/components/AppShell";
+import { ThemeMenu } from "@/components/ThemeMenu";
+import { Button, Notice, TextField } from "@/components/kit";
+import { saveShopCode, savedShopCode, useShopProfile } from "@/lib/brand";
+import { session } from "@/lib/session";
 
+const journey = [
+  { icon: Smartphone, label: "Received at the counter" },
+  { icon: ScanSearch, label: "Inspected by a technician" },
+  { icon: ClipboardList, label: "Quote approved by the customer" },
+  { icon: Wrench, label: "Repaired" },
+  { icon: CircleCheck, label: "Tested" },
+  { icon: PackageCheck, label: "Handed back" },
+];
+
+/** Frame of the pages outside the login: the work on the left, one task on the right. */
 export function DoorPage({ title, shopName, children }: { title: string; shopName?: string; children: ReactNode }) {
+  const name = shopName ?? __APP_NAME__;
   return (
-    <main className="grid min-h-dvh place-items-center bg-brand p-4">
-      <div className="w-full max-w-sm rounded-xl border-t-4 border-accent bg-white p-7">
-        <p className="text-sm font-medium text-slate-600">{shopName ?? __APP_NAME__}</p>
-        <h1 className="mt-1 mb-6 text-2xl font-semibold tracking-tight">{title}</h1>
-        {children}
-      </div>
-    </main>
+    <div className="grid min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <aside className="hidden flex-col justify-between bg-hero p-12 text-white lg:flex xl:p-16">
+        <p className="text-sm font-medium text-white/70">{__APP_NAME__}</p>
+        <div>
+          <p className="max-w-md text-4xl leading-[1.15] font-semibold tracking-tight text-balance">
+            Know where every phone is, from the counter and back.
+          </p>
+          <ol className="mt-12">
+            {journey.map(({ icon: Icon, label }, index) => (
+              <li key={label} className="relative flex items-center gap-4 pb-6 last:pb-0">
+                {index < journey.length - 1 && (
+                  <span className="absolute top-9 bottom-0 left-[17px] w-px bg-white/15" aria-hidden />
+                )}
+                <span
+                  className={`grid size-9 place-items-center rounded-full ${
+                    index === journey.length - 1 ? "bg-brand-accent text-navy" : "bg-white/10 text-white"
+                  }`}
+                >
+                  <Icon className="size-4" aria-hidden />
+                </span>
+                <span className="text-[15px] text-white/85">{label}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <p className="text-sm text-white/60">For staff only</p>
+      </aside>
+      <main className="relative grid place-items-center p-6">
+        <div className="absolute top-6 right-6">
+          <ThemeMenu />
+        </div>
+        <div className="w-full max-w-sm">
+          <div className="mb-10 flex items-center gap-3">
+            <ShopMark name={name} />
+            <p className="font-semibold tracking-tight">{name}</p>
+          </div>
+          <h1 className="mb-6 text-2xl font-semibold tracking-tight">{title}</h1>
+          {children}
+        </div>
+      </main>
+    </div>
   );
 }
 
@@ -46,9 +94,9 @@ export function SignIn() {
   };
   return (
     <DoorPage title="Staff sign in" shopName={profile?.name}>
-      <form className="space-y-4" onSubmit={submit}>
+      <form className="space-y-5" onSubmit={submit}>
         {editShop ? (
-          <Field
+          <TextField
             label="Shop code"
             value={shopCode}
             onChange={(e) => setShopCode(e.target.value.toUpperCase())}
@@ -56,21 +104,23 @@ export function SignIn() {
             required
           />
         ) : (
-          <p className="text-sm text-slate-600">
-            Shop code {shopCode}{" "}
-            <button type="button" className="min-h-8 underline" onClick={() => setEditShop(true)}>
+          <div className="flex h-11 items-center justify-between rounded-lg bg-secondary pr-1 pl-3 text-sm">
+            <span>
+              Shop code <strong className="font-semibold">{shopCode}</strong>
+            </span>
+            <Button variant="ghost" size="sm" onClick={() => setEditShop(true)}>
               Change
-            </button>
-          </p>
+            </Button>
+          </div>
         )}
-        <Field
+        <TextField
           label="Employee ID, mobile or email"
           value={identifier}
           onChange={(e) => setIdentifier(e.target.value)}
           autoComplete="username"
           required
         />
-        <Field
+        <TextField
           label="Password"
           type="password"
           value={password}
@@ -79,10 +129,10 @@ export function SignIn() {
           required
         />
         <Notice error={signIn.error} />
-        <Button type="submit" className="w-full" busy={signIn.isPending}>
+        <Button type="submit" size="lg" className="w-full" busy={signIn.isPending}>
           Sign in
         </Button>
-        <p className="text-sm text-slate-600">Forgot your password? Ask the shop owner for a new link.</p>
+        <p className="text-sm text-muted-foreground">Forgot your password? Ask the shop owner for a new link.</p>
       </form>
     </DoorPage>
   );

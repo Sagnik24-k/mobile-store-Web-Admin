@@ -1,10 +1,12 @@
-import { call, type EmployeeCreate } from "../api-client/index.ts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, UserPlus } from "lucide-react";
 import { Link } from "react-router";
-import { EmployeeForm } from "../components/EmployeeForm";
-import { SetupLinkBox } from "../components/SetupLinkBox";
-import { PageTitle, buttonClass } from "../components/ui";
-import { api } from "../lib/session";
+import { call, type EmployeeCreate } from "@/api-client/index.ts";
+import { EmployeeForm } from "@/components/EmployeeForm";
+import { PageTitle } from "@/components/kit";
+import { SetupLinkBox } from "@/components/SetupLinkBox";
+import { Button } from "@/components/ui/button";
+import { api } from "@/lib/session";
 
 export function NewEmployee() {
   const cache = useQueryClient();
@@ -14,19 +16,21 @@ export function NewEmployee() {
   });
   if (create.data) {
     return (
-      <>
-        <PageTitle>{create.data.employee.name} was added</PageTitle>
+      <div className="max-w-3xl">
+        <PageTitle icon={UserPlus} hue="violet">{create.data.employee.name} was added</PageTitle>
         <SetupLinkBox link={create.data.setup_link} employee={create.data.employee} />
-        <Link className={`${buttonClass("plain")} mt-5`} to="/employees">
-          Back to employees
-        </Link>
-      </>
+        <Button asChild variant="outline" className="mt-5">
+          <Link to="/employees">
+            <ArrowLeft /> Back to employees
+          </Link>
+        </Button>
+      </div>
     );
   }
   return (
-    <>
-      <PageTitle>Add employee</PageTitle>
+    <div className="max-w-4xl">
+      <PageTitle description="They get a link to set their own password. You never see it.">Add employee</PageTitle>
       <EmployeeForm onSubmit={create.mutate} error={create.error} busy={create.isPending} />
-    </>
+    </div>
   );
 }

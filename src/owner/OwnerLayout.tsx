@@ -129,20 +129,18 @@ export function OwnerLayout() {
       label: "Purchase & Suppliers",
       to: "/purchases",
       icon: Truck,
-      submenus: [
-        { label: "All Suppliers", to: "/purchases" },
-        { label: "Purchase Orders", to: "/purchases?tab=orders" },
-        { label: "Pending Payments", to: "/purchases?tab=payments" },
-      ],
     },
     {
       label: "Sales & POS",
       to: "/pos",
       icon: ShoppingCart,
       submenus: [
-        { label: "New Sale (POS)", to: "/pos" },
-        { label: "Sales History", to: "/pos?tab=history" },
-        { label: "Invoices & Returns", to: "/pos?tab=invoices" },
+        { label: "POS Terminal", to: "/pos" },
+        { label: "All Sales", to: "/pos?tab=all" },
+        { label: "Invoices", to: "/pos?tab=invoices" },
+        { label: "Sales Returns", to: "/pos?tab=returns" },
+        { label: "Due Collections", to: "/pos?tab=due" },
+        { label: "Warranty Claims", to: "/warranties" },
       ],
     },
     {

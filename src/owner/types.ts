@@ -98,6 +98,21 @@ export interface Supplier {
   totalPurchases: number;
   totalPaid: number;
   outstandingBalance: number;
+  companyName?: string;
+  businessRegNo?: string;
+  tinNumber?: string;
+  vatNumber?: string;
+  altPhone?: string;
+  contactPerson?: string;
+  contactDesignation?: string;
+  category?: string;
+  website?: string;
+  paymentTerms?: "Cash" | "7 Days" | "15 Days" | "30 Days";
+  creditLimit?: number;
+  bankAccountName?: string;
+  bankAccountNumber?: string;
+  bankName?: string;
+  openingDate?: string;
 }
 
 export interface PurchaseOrder {

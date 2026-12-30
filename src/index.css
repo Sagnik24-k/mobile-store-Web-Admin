@@ -272,6 +272,9 @@
 .owner-light .bg-\[\#0F172A\] {
   background-color: #f8fafd !important;
 }
+.owner-light .hover\:bg-\[\#0F172A\]:hover {
+  background-color: #f1f5f9 !important;
+}
 .owner-light .bg-\[\#111827\],
 .owner-light .bg-\[\#111827\]\/95 {
   background-color: #ffffff !important;
@@ -320,4 +323,12 @@
 .owner-light .bg-\[\#3B82F6\] {
   background-color: #2563eb !important;
   color: #ffffff !important;
+}
+
+.owner-light .bg-emerald-500\/15,
+.owner-light .bg-emerald-500\/20 {
+  background-color: #16a34a !important;
+  color: #ffffff !important;
+  border: 1px solid #15803d;
+  font-weight: 600;
 }

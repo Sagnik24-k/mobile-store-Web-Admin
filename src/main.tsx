@@ -28,6 +28,24 @@ import { ReceivePhone } from "./pages/ReceivePhone";
 import { DoorPage, SignIn } from "./pages/SignIn";
 import { Technicians } from "./pages/Technicians";
 import { Track } from "./pages/Track";
+import { OwnerLayout } from "./owner/OwnerLayout";
+import { OwnerHome } from "./owner/pages/OwnerHome";
+import { OwnerRepairDetail, OwnerRepairs } from "./owner/pages/OwnerRepairs";
+import { OwnerCustomers } from "./owner/pages/OwnerCustomers";
+import { OwnerInventory } from "./owner/pages/OwnerInventory";
+import { OwnerPurchases } from "./owner/pages/OwnerPurchases";
+import { OwnerPOS } from "./owner/pages/OwnerPOS";
+import { OwnerFinance, OwnerTransactionDetail } from "./owner/pages/OwnerFinance";
+import { OwnerEmployeeProfile, OwnerEmployees } from "./owner/pages/OwnerEmployees";
+import { OwnerReports } from "./owner/pages/OwnerReports";
+import { OwnerWarranties } from "./owner/pages/OwnerWarranties";
+import {
+  OwnerApprovals,
+  OwnerAuditLogs,
+  OwnerMarketing,
+  OwnerNotifications,
+  OwnerSettings,
+} from "./owner/pages/OwnerOperations";
 
 const queries = new QueryClient({
   defaultOptions: {
@@ -56,11 +74,35 @@ function App() {
     );
   }
   if (state.status === "signed-out") return <SignIn />;
+  const perms = state.me.permissions ?? [];
+  const isOwner =
+    perms.includes("employee.manage") && perms.includes("audit.view") && perms.includes("settings.manage");
   const staff = (page: ReactNode) => <Need permission="employee.manage">{page}</Need>;
   return (
     <Routes>
-      <Route element={<StaffLayout />}>
-        <Route index element={<Overview />} />
+      <Route element={isOwner ? <OwnerLayout /> : <StaffLayout />}>
+        <Route index element={isOwner ? <OwnerHome /> : <Overview />} />
+        {isOwner && (
+          <>
+            <Route path="repairs" element={<OwnerRepairs />} />
+            <Route path="repairs/:id" element={<OwnerRepairDetail />} />
+            <Route path="owner/customers" element={<OwnerCustomers />} />
+            <Route path="inventory" element={<OwnerInventory />} />
+            <Route path="purchases" element={<OwnerPurchases />} />
+            <Route path="pos" element={<OwnerPOS />} />
+            <Route path="finance" element={<OwnerFinance />} />
+            <Route path="finance/transactions/:id" element={<OwnerTransactionDetail />} />
+            <Route path="owner/employees" element={<OwnerEmployees />} />
+            <Route path="owner/employees/:id" element={<OwnerEmployeeProfile />} />
+            <Route path="reports" element={<OwnerReports />} />
+            <Route path="warranties" element={<OwnerWarranties />} />
+            <Route path="marketing" element={<OwnerMarketing />} />
+            <Route path="notifications" element={<OwnerNotifications />} />
+            <Route path="approvals" element={<OwnerApprovals />} />
+            <Route path="owner/audit" element={<OwnerAuditLogs />} />
+            <Route path="owner/settings" element={<OwnerSettings />} />
+          </>
+        )}
         <Route path="receive" element={<Need permission="job.receive">{<ReceivePhone />}</Need>} />
         <Route path="jobs" element={<Jobs />} />
         <Route path="jobs/:id" element={<JobPage />} />

@@ -1,13 +1,36 @@
-import { AlertTriangle, ArrowUpDown, Download, Eye, Package, Plus, Search, Upload, X } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowUpDown,
+  Box,
+  CheckCircle2,
+  Copy,
+  Download,
+  Edit,
+  Eye,
+  History,
+  Layers,
+  Package,
+  Plus,
+  Search,
+  ShieldCheck,
+  ShoppingBag,
+  Store,
+  Tag,
+  Upload,
+  Users,
+  X,
+} from "lucide-react";
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { formatINR, ownerStore, useOwnerStore } from "../store";
 import type { Product, ProductCategory } from "../types";
 
 export function OwnerInventory() {
   const store = useOwnerStore();
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
+  const [expandedImg, setExpandedImg] = useState(false);
   const [tab, setTab] = useState<string>(params.get("tab") || params.get("filter") || params.get("cat") || "All");
   const [search, setSearch] = useState("");
   const [catFilter, setCatFilter] = useState("All");
@@ -140,67 +163,108 @@ export function OwnerInventory() {
         </div>
       </div>
 
-      {/* 2. 4 Clickable Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      {/* 2. 6 Compact Clickable Summary Cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
         <button
           onClick={() => {
             setTab("All");
+            setCatFilter("All");
             setParams({});
           }}
-          className={`text-left rounded-lg border p-3 transition-colors cursor-pointer ${
-            tab === "All" ? "border-[#3B82F6] bg-[#3B82F6]/15" : "border-[#334155] bg-[#1E293B] hover:border-[#3B82F6]/50"
-          }`}
+          className={`text-left rounded-lg border p-2.5 transition-colors cursor-pointer ${tab === "All" && catFilter === "All"
+            ? "border-[#3B82F6] bg-[#3B82F6]/15"
+            : "border-[#334155] bg-[#1E293B] hover:border-[#3B82F6]/50"
+            }`}
         >
-          <div className="flex items-center justify-between text-xs text-[#94A3B8]">
-            <span>Total Products</span>
-            <Package className="h-4 w-4 text-[#3B82F6]" />
+          <div className="flex items-center justify-between text-[11px] text-[#94A3B8]">
+            <span>All Products</span>
+            <Package className="h-3.5 w-3.5 text-[#3B82F6]" />
           </div>
-          <div className="mt-1 text-xl font-bold text-white">{store.products.length}</div>
+          <div className="mt-1 text-base font-bold text-white">{store.products.length}</div>
+        </button>
+
+        <button
+          onClick={() => {
+            setTab("All");
+            setCatFilter("Spare Parts");
+            setParams({ cat: "Spare Parts" });
+          }}
+          className={`text-left rounded-lg border p-2.5 transition-colors cursor-pointer ${catFilter === "Spare Parts"
+            ? "border-[#3B82F6] bg-[#3B82F6]/15"
+            : "border-[#334155] bg-[#1E293B] hover:border-[#3B82F6]/50"
+            }`}
+        >
+          <div className="flex items-center justify-between text-[11px] text-[#94A3B8]">
+            <span>Spare Parts</span>
+            <Package className="h-3.5 w-3.5 text-cyan-400" />
+          </div>
+          <div className="mt-1 text-base font-bold text-white">
+            {store.products.filter((p) => p.category === "Spare Parts").length}
+          </div>
+        </button>
+
+        <button
+          onClick={() => {
+            setTab("All");
+            setCatFilter("Accessories");
+            setParams({ cat: "Accessories" });
+          }}
+          className={`text-left rounded-lg border p-2.5 transition-colors cursor-pointer ${catFilter === "Accessories"
+            ? "border-[#3B82F6] bg-[#3B82F6]/15"
+            : "border-[#334155] bg-[#1E293B] hover:border-[#3B82F6]/50"
+            }`}
+        >
+          <div className="flex items-center justify-between text-[11px] text-[#94A3B8]">
+            <span>Accessories</span>
+            <Package className="h-3.5 w-3.5 text-indigo-400" />
+          </div>
+          <div className="mt-1 text-base font-bold text-white">
+            {store.products.filter((p) => p.category === "Accessories").length}
+          </div>
         </button>
 
         <button
           onClick={() => {
             setTab("low");
+            setCatFilter("All");
             setParams({ filter: "low" });
           }}
-          className={`text-left rounded-lg border p-3 transition-colors cursor-pointer ${
-            tab === "low" ? "border-amber-500 bg-amber-500/15" : "border-[#334155] bg-[#1E293B] hover:border-amber-500/50"
-          }`}
+          className={`text-left rounded-lg border p-2.5 transition-colors cursor-pointer ${tab === "low" ? "border-amber-500 bg-amber-500/15" : "border-[#334155] bg-[#1E293B] hover:border-amber-500/50"
+            }`}
         >
-          <div className="flex items-center justify-between text-xs text-[#94A3B8]">
+          <div className="flex items-center justify-between text-[11px] text-[#94A3B8]">
             <span>Low Stock</span>
-            <AlertTriangle className="h-4 w-4 text-amber-400" />
+            <AlertTriangle className="h-3.5 w-3.5 text-amber-400" />
           </div>
-          <div className="mt-1 text-xl font-bold text-amber-400">{lowStockCount}</div>
+          <div className="mt-1 text-base font-bold text-amber-400">{lowStockCount}</div>
         </button>
 
         <button
           onClick={() => {
             setTab("out");
+            setCatFilter("All");
             setParams({ filter: "out" });
           }}
-          className={`text-left rounded-lg border p-3 transition-colors cursor-pointer ${
-            tab === "out" ? "border-rose-500 bg-rose-500/15" : "border-[#334155] bg-[#1E293B] hover:border-rose-500/50"
-          }`}
+          className={`text-left rounded-lg border p-2.5 transition-colors cursor-pointer ${tab === "out" ? "border-rose-500 bg-rose-500/15" : "border-[#334155] bg-[#1E293B] hover:border-rose-500/50"
+            }`}
         >
-          <div className="flex items-center justify-between text-xs text-[#94A3B8]">
+          <div className="flex items-center justify-between text-[11px] text-[#94A3B8]">
             <span>Out of Stock</span>
-            <AlertTriangle className="h-4 w-4 text-rose-400" />
+            <AlertTriangle className="h-3.5 w-3.5 text-rose-400" />
           </div>
-          <div className="mt-1 text-xl font-bold text-rose-400">{outOfStockCount}</div>
+          <div className="mt-1 text-base font-bold text-rose-400">{outOfStockCount}</div>
         </button>
 
         <button
           onClick={() => setTab("history")}
-          className={`text-left rounded-lg border p-3 transition-colors cursor-pointer ${
-            tab === "history" ? "border-[#3B82F6] bg-[#3B82F6]/15" : "border-[#334155] bg-[#1E293B] hover:border-[#3B82F6]/50"
-          }`}
+          className={`text-left rounded-lg border p-2.5 transition-colors cursor-pointer ${tab === "history" ? "border-[#3B82F6] bg-[#3B82F6]/15" : "border-[#334155] bg-[#1E293B] hover:border-[#3B82F6]/50"
+            }`}
         >
-          <div className="flex items-center justify-between text-xs text-[#94A3B8]">
+          <div className="flex items-center justify-between text-[11px] text-[#94A3B8]">
             <span>Inventory Value</span>
-            <span className="text-[10px] text-[#3B82F6]">View History</span>
+            <span className="text-[10px] text-[#3B82F6]">History</span>
           </div>
-          <div className="mt-1 text-xl font-bold text-emerald-400">{formatINR(totalValuation)}</div>
+          <div className="mt-1 text-base font-bold text-emerald-400">{formatINR(totalValuation)}</div>
         </button>
       </div>
 
@@ -345,13 +409,12 @@ export function OwnerInventory() {
                       <td className="p-3 text-right text-white font-medium">{formatINR(p.sellingPrice)}</td>
                       <td className="p-3">
                         <span
-                          className={`rounded px-2 py-0.5 text-[11px] font-medium ${
-                            p.stock === 0
-                              ? "bg-rose-500/20 text-rose-400"
-                              : p.stock <= p.minStock
-                                ? "bg-amber-500/20 text-amber-400"
-                                : "bg-emerald-500/20 text-emerald-400"
-                          }`}
+                          className={`rounded px-2 py-0.5 text-[11px] font-medium ${p.stock === 0
+                            ? "bg-rose-500/20 text-rose-400"
+                            : p.stock <= p.minStock
+                              ? "bg-amber-500/20 text-amber-400"
+                              : "bg-emerald-500/20 text-emerald-400"
+                            }`}
                         >
                           {statusLabel}
                         </span>
@@ -375,26 +438,226 @@ export function OwnerInventory() {
 
       {/* Product Details Modal */}
       {viewProduct && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <div className="w-full max-w-lg rounded-lg border border-[#334155] bg-[#1E293B] p-5 space-y-3 text-xs">
-            <div className="flex items-center justify-between border-b border-[#334155] pb-2">
-              <h2 className="text-base font-semibold text-white">{viewProduct.name}</h2>
-              <button onClick={() => setViewProduct(null)} className="text-[#94A3B8] hover:text-white"><X className="h-4 w-4" /></button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-lg overflow-hidden rounded-xl border border-white/15 bg-[#0B162C]/80 text-slate-100 shadow-2xl backdrop-blur-xl [.owner-light_&]:border-slate-200/80 [.owner-light_&]:bg-white/85 [.owner-light_&]:text-slate-900">
+            {/* Header */}
+            <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5 [.owner-light_&]:border-slate-200/80">
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-400/10 text-lg font-black text-amber-400">
+                    S
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold tracking-wide text-white [.owner-light_&]:text-slate-900">SUMIT MOBILE</div>
+                    <div className="text-[10px] text-slate-400 [.owner-light_&]:text-slate-500">Mobile Repair Management</div>
+                  </div>
+                </div>
+                <div className="h-6 w-px bg-[#1E3356] [.owner-light_&]:bg-slate-200" />
+                <div className="flex items-center gap-2">
+                  <Box className="h-5 w-5 text-[#3B82F6]" />
+                  <span className="text-base font-bold text-white [.owner-light_&]:text-slate-900">Product Details</span>
+                </div>
+              </div>
+              <button
+                onClick={() => setViewProduct(null)}
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#1E3356] bg-[#11203D] text-slate-300 hover:text-white [.owner-light_&]:border-slate-200 [.owner-light_&]:bg-slate-100 [.owner-light_&]:text-slate-600"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
-            <div className="grid grid-cols-2 gap-2">
-              <div><span className="text-[#94A3B8]">SKU:</span> <span className="text-white font-mono">{viewProduct.sku}</span></div>
-              <div><span className="text-[#94A3B8]">Barcode:</span> <span className="text-white font-mono">{viewProduct.barcode}</span></div>
-              <div><span className="text-[#94A3B8]">Category:</span> <span className="text-white">{viewProduct.category}</span></div>
-              <div><span className="text-[#94A3B8]">Supplier:</span> <span className="text-white">{viewProduct.supplier}</span></div>
-              <div><span className="text-[#94A3B8]">Stock:</span> <span className="text-white font-semibold">{viewProduct.stock} (Min: {viewProduct.minStock})</span></div>
-              <div><span className="text-[#94A3B8]">Warranty:</span> <span className="text-white">{viewProduct.warranty}</span></div>
-              <div><span className="text-[#94A3B8]">Purchase:</span> <span className="text-white">{formatINR(viewProduct.purchasePrice)}</span></div>
-              <div><span className="text-[#94A3B8]">Selling:</span> <span className="text-emerald-400 font-semibold">{formatINR(viewProduct.sellingPrice)}</span></div>
+
+            {/* Body */}
+            <div className="space-y-3 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-xl font-bold text-white [.owner-light_&]:text-slate-900">{viewProduct.name}</h2>
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${viewProduct.stock === 0
+                    ? "bg-rose-500/20 text-rose-400"
+                    : viewProduct.stock < viewProduct.minStock
+                      ? "bg-amber-500/20 text-amber-400"
+                      : "bg-emerald-500 text-white"
+                    }`}
+                >
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  {viewProduct.stock === 0 ? "Out of Stock" : viewProduct.stock < viewProduct.minStock ? "Low Stock" : "In Stock"}
+                </span>
+              </div>
+
+              {/* SKU & Barcode */}
+              <div className="flex flex-wrap gap-3 text-xs">
+                <div className="flex items-center gap-2 rounded-lg border border-[#1E3356] bg-[#11203D] px-3 py-1.5 [.owner-light_&]:border-slate-200 [.owner-light_&]:bg-slate-50">
+                  <span className="text-slate-400">SKU:</span>
+                  <span className="font-mono font-semibold text-white [.owner-light_&]:text-slate-900">{viewProduct.sku}</span>
+                  <button
+                    onClick={() => {
+                      navigator.clipboard.writeText(viewProduct.sku);
+                      toast.success("SKU copied");
+                    }}
+                    className="text-[#3B82F6] hover:text-blue-400"
+                    title="Copy SKU"
+                  >
+                    <Copy className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-2 rounded-lg border border-[#1E3356] bg-[#11203D] px-3 py-1.5 [.owner-light_&]:border-slate-200 [.owner-light_&]:bg-slate-50">
+                  <span className="text-slate-400">Barcode:</span>
+                  <span className="font-mono font-semibold text-white [.owner-light_&]:text-slate-900">{viewProduct.barcode}</span>
+                  <button
+                    onClick={() => {
+                      navigator.clipboard.writeText(viewProduct.barcode);
+                      toast.success("Barcode copied");
+                    }}
+                    className="text-[#3B82F6] hover:text-blue-400"
+                    title="Copy Barcode"
+                  >
+                    <Copy className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* First Row: Category, Supplier, Warranty */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="flex items-center gap-3 rounded-xl border border-white/15 bg-white/10 backdrop-blur-md p-3 [.owner-light_&]:border-slate-200/80 [.owner-light_&]:bg-white/70">
+                  <Layers className="h-5 w-5 shrink-0 text-[#3B82F6]" />
+                  <div className="min-w-0">
+                    <div className="text-[11px] text-slate-400">Category</div>
+                    <div className="truncate text-xs font-bold text-white [.owner-light_&]:text-slate-900">{viewProduct.category}</div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 rounded-xl border border-white/15 bg-white/10 backdrop-blur-md p-3 [.owner-light_&]:border-slate-200/80 [.owner-light_&]:bg-white/70">
+                  <Users className="h-5 w-5 shrink-0 text-[#3B82F6]" />
+                  <div className="min-w-0">
+                    <div className="text-[11px] text-slate-400">Supplier</div>
+                    <div className="truncate text-xs font-bold text-white [.owner-light_&]:text-slate-900">{viewProduct.supplier}</div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 rounded-xl border border-white/15 bg-white/10 backdrop-blur-md p-3 [.owner-light_&]:border-slate-200/80 [.owner-light_&]:bg-white/70">
+                  <ShieldCheck className="h-5 w-5 shrink-0 text-[#3B82F6]" />
+                  <div className="min-w-0">
+                    <div className="text-[11px] text-slate-400">Warranty</div>
+                    <div className="truncate text-xs font-bold text-white [.owner-light_&]:text-slate-900">{viewProduct.warranty}</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Second Row: Stock Quantity + Min. Stock, Purchase Price, Selling Price */}
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <div className="flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/10 backdrop-blur-md p-2.5 [.owner-light_&]:border-slate-200/80 [.owner-light_&]:bg-white/70">
+                  <Box className="h-4 w-4 shrink-0 text-[#3B82F6]" />
+                  <div className="flex flex-1 items-center justify-between gap-2 min-w-0">
+                    <div className="min-w-0">
+                      <div className="text-[10px] text-slate-400 whitespace-nowrap">Stock Qty</div>
+                      <div
+                        className={`text-xs font-bold whitespace-nowrap ${viewProduct.stock < viewProduct.minStock ? "text-amber-400" : "text-white [.owner-light_&]:text-slate-900"
+                          }`}
+                      >
+                        {viewProduct.stock} Units
+                      </div>
+                    </div>
+                    <div className="border-l border-white/10 pl-2.5 [.owner-light_&]:border-slate-200">
+                      <div className="text-[10px] text-slate-400 whitespace-nowrap">Min. Stock</div>
+                      <div className="flex items-center gap-1 text-xs font-bold text-amber-400 whitespace-nowrap">
+                        {viewProduct.stock < viewProduct.minStock && <AlertTriangle className="h-3 w-3 shrink-0" />}
+                        {viewProduct.minStock} Units
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 backdrop-blur-md p-2.5 [.owner-light_&]:border-slate-200/80 [.owner-light_&]:bg-white/70">
+                    <ShoppingBag className="h-4 w-4 shrink-0 text-[#3B82F6]" />
+                    <div className="min-w-0">
+                      <div className="text-[10px] text-slate-400 truncate">Purchase</div>
+                      <div className="text-xs font-bold text-white truncate [.owner-light_&]:text-slate-900">
+                        {formatINR(viewProduct.purchasePrice)}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 backdrop-blur-md p-2.5 [.owner-light_&]:border-slate-200/80 [.owner-light_&]:bg-white/70">
+                    <Tag className="h-4 w-4 shrink-0 text-[#3B82F6]" />
+                    <div className="min-w-0">
+                      <div className="text-[10px] text-slate-400 truncate">Selling</div>
+                      <div className="text-xs font-bold text-emerald-400 truncate">{formatINR(viewProduct.sellingPrice)}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <button onClick={() => { setAdjustId(viewProduct.id); setViewProduct(null); }} className="rounded bg-[#3B82F6] px-3 py-1.5 font-semibold text-[#F8FAFC]">Adjust Stock</button>
-              <button onClick={() => setViewProduct(null)} className="rounded border border-[#334155] px-3 py-1.5 text-[#CBD5E1]">Close</button>
+
+            {/* Footer: 5 Action Buttons */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#1E3356] bg-[#091224] px-6 py-3.5 [.owner-light_&]:border-slate-200 [.owner-light_&]:bg-slate-50">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  onClick={() => {
+                    setTab("history");
+                    setViewProduct(null);
+                  }}
+                  className="flex items-center gap-1.5 rounded-lg border border-[#1E3356] bg-[#11203D] px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-[#192D54] [.owner-light_&]:border-slate-200 [.owner-light_&]:bg-white [.owner-light_&]:text-slate-700"
+                >
+                  <History className="h-3.5 w-3.5 text-[#3B82F6]" /> View Stock History
+                </button>
+                <button
+                  onClick={() => {
+                    toast.info(`Editing ${viewProduct.name}`);
+                    setShowAdd(true);
+                    setViewProduct(null);
+                  }}
+                  className="flex items-center gap-1.5 rounded-lg border border-[#1E3356] bg-[#11203D] px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-[#192D54] [.owner-light_&]:border-slate-200 [.owner-light_&]:bg-white [.owner-light_&]:text-slate-700"
+                >
+                  <Edit className="h-3.5 w-3.5 text-[#3B82F6]" /> Edit Product
+                </button>
+                <button
+                  onClick={() => {
+                    setViewProduct(null);
+                    navigate("/purchases");
+                  }}
+                  className="flex items-center gap-1.5 rounded-lg border border-[#1E3356] bg-[#11203D] px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-[#192D54] [.owner-light_&]:border-slate-200 [.owner-light_&]:bg-white [.owner-light_&]:text-slate-700"
+                >
+                  <Store className="h-3.5 w-3.5 text-[#3B82F6]" /> View Supplier
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => {
+                    setAdjustId(viewProduct.id);
+                    setViewProduct(null);
+                  }}
+                  className="flex items-center gap-1.5 rounded-lg bg-[#1D63ED] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1752C9]"
+                >
+                  <Box className="h-3.5 w-3.5" /> Adjust Stock
+                </button>
+                <button
+                  onClick={() => setViewProduct(null)}
+                  className="rounded-lg border border-[#1E3356] bg-[#11203D] px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-[#192D54] [.owner-light_&]:border-slate-200 [.owner-light_&]:bg-white [.owner-light_&]:text-slate-700"
+                >
+                  Close
+                </button>
+              </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Expanded Image Preview */}
+      {expandedImg && viewProduct && (
+        <div
+          onClick={() => setExpandedImg(false)}
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 p-6"
+        >
+          <div className="relative flex h-96 w-96 items-center justify-center rounded-2xl border border-[#1D63ED]/40 bg-[#0B162C]">
+            <Package className="h-40 w-40 text-blue-300" />
+            <button
+              onClick={() => setExpandedImg(false)}
+              className="absolute right-3 top-3 rounded-lg bg-black/50 p-1.5 text-white"
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
         </div>
       )}

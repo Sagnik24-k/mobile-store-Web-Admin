@@ -117,13 +117,6 @@ export function OwnerLayout() {
       label: "Inventory",
       to: "/inventory",
       icon: Package,
-      submenus: [
-        { label: "All Products", to: "/inventory" },
-        { label: "Spare Parts", to: "/inventory?cat=Spare%20Parts" },
-        { label: "Accessories", to: "/inventory?cat=Accessories" },
-        { label: "Low Stock", to: "/inventory?filter=low" },
-        { label: "Stock History", to: "/inventory?tab=history" },
-      ],
     },
     {
       label: "Purchase & Suppliers",
